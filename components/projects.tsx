@@ -35,6 +35,9 @@ function ProjectLinks({ project }: { project: Project }) {
 }
 
 function ProjectPiece({ project }: { project: Project }) {
+  const isFeature = project.layout === "feature";
+  const hasContributions = Boolean(project.contributions?.length);
+
   return (
     <article className={`work-piece work-${project.layout}`} id={project.slug}>
       <div className="work-index" aria-hidden="true">
@@ -46,7 +49,32 @@ function ProjectPiece({ project }: { project: Project }) {
         <p className="work-subtitle">{project.subtitle}</p>
         <p className="work-statement">{project.featuredStatement}</p>
         <p className="work-description">{project.description}</p>
+        {project.overview?.map((paragraph, index) => (
+          <p key={`${project.id}-overview-${index}`} className="work-overview">
+            {paragraph}
+          </p>
+        ))}
         {project.challenge ? <p className="work-challenge">{project.challenge}</p> : null}
+
+        {hasContributions ? (
+          <div className="work-contributions">
+            <h4 className="work-section-label">Engineering Contributions</h4>
+            <ol className="work-contribution-list">
+              {project.contributions!.map((item) => (
+                <li key={item.number} className="work-contribution">
+                  <span className="work-contribution-num" aria-hidden="true">
+                    {item.number}
+                  </span>
+                  <div className="work-contribution-copy">
+                    <h5 className="work-contribution-title">{item.title}</h5>
+                    <p className="work-contribution-body">{item.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+
         <dl className="work-facts">
           <div>
             <dt>Role</dt>
@@ -57,19 +85,31 @@ function ProjectPiece({ project }: { project: Project }) {
             <dd>{project.projectType}</dd>
           </div>
         </dl>
+
+        {project.contextNote ? <p className="work-context">{project.contextNote}</p> : null}
+
         <ul className="work-tech" aria-label={`${project.title} technologies`}>
           {project.technologies.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <details className="work-more">
-          <summary>Engineering highlights</summary>
-          <ul>
-            {project.engineeringHighlights.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </details>
+
+        {!hasContributions ? (
+          <details className="work-more">
+            <summary>Engineering highlights</summary>
+            <ul>
+              {project.engineeringHighlights.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </details>
+        ) : isFeature ? (
+          <p className="work-case-study-note">
+            Architecture, business workflows, AI orchestration, security mechanisms, engineering
+            decisions, and quality validation.
+          </p>
+        ) : null}
+
         <ProjectLinks project={project} />
       </div>
     </article>

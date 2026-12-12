@@ -5,6 +5,12 @@ export type ProjectLink = {
 
 export type ProjectLayout = "feature" | "split" | "confidential" | "backend" | "product" | "technical";
 
+export type EngineeringContribution = {
+  number: string;
+  title: string;
+  description: string;
+};
+
 export type Project = {
   id: string;
   slug: string;
@@ -16,7 +22,10 @@ export type Project = {
   role: string;
   description: string;
   featuredStatement: string;
+  overview?: string[];
   challenge?: string;
+  contributions?: EngineeringContribution[];
+  contextNote?: string;
   engineeringHighlights: string[];
   technologies: string[];
   visibility: string;
@@ -38,45 +47,107 @@ export const PROJECTS: Project[] = [
     slug: "syrtak",
     number: "01",
     title: "SYRTAK",
-    subtitle: "Digital Licensing Management System",
-    category: "End-to-End Software Engineering",
-    projectType: "Software engineering graduation project",
-    role: "System Analysis · Software Architecture · Backend Engineering · Dashboard Development · Applied AI",
-    featuredStatement: "Engineering a controlled digital licensing journey.",
+    subtitle: "Digital Government & Driving License Management Platform",
+    category: "Featured Project · End-to-End Software Engineering",
+    projectType: "End-to-end software engineering graduation project",
+    role: "End-to-End Software Engineering · Business Analysis · Requirements Engineering · System Analysis · Software Architecture · Database Design · Backend Engineering · Full-Stack Development · AI Agent Engineering · Quality Engineering · Deployment",
+    featuredStatement:
+      "From complex regulatory requirements to an integrated, secure, and AI-enabled digital licensing ecosystem.",
     description:
-      "SYRTAK is a graduation project that simulates a government-style digital driving-license platform. It is not an official government system. The model connects citizen applications, document verification, payments, appointments, driving tests, license issuance, fines, administrative operations, and public license verification. My work ran from requirements, business rules, workflow modeling, and database design through backend implementation, the administrative dashboard, AI integration, testing, and deployment preparation. A separate team built the Flutter citizen app. I engineered the backend contracts and coordinated that integration.",
-    challenge:
-      "The central challenge was not simply building endpoints. It was keeping business behavior consistent across connected operations, changing application states, permissions, payment attempts, and external integrations.",
+      "SYRTAK is a comprehensive digital government simulation engineered to transform complex driving-license procedures into a unified, intelligent, and digitally governed ecosystem.",
+    overview: [
+      "The platform manages the complete licensing lifecycle, connecting citizen services, administrative operations, document verification, electronic payments, examination scheduling, license issuance, renewals, replacements, fines, regulatory controls, and public license verification within a cohesive software architecture.",
+      "I led the project's end-to-end engineering lifecycle, taking ownership of business analysis, requirements engineering, system architecture, database modeling, backend development, administrative dashboard engineering, AI agent development, quality assurance, system integration, and deployment.",
+      "Beyond developing features, my responsibility was to translate complex regulatory procedures into enforceable business rules, controlled state transitions, secure transactional workflows, and maintainable software systems — ensuring consistency across users, services, permissions, and external integrations.",
+    ],
+    contributions: [
+      {
+        number: "01",
+        title: "Business Analysis & Requirements Engineering",
+        description:
+          "Transformed complex administrative procedures into structured software requirements, business rules, use cases, UML models, system specifications, and technical implementation contracts.",
+      },
+      {
+        number: "02",
+        title: "Software Architecture & System Design",
+        description:
+          "Designed a modular, domain-oriented architecture with clearly defined business responsibilities, relational data models, controlled application states, reusable services, and integration boundaries.",
+      },
+      {
+        number: "03",
+        title: "Backend & API Engineering",
+        description:
+          "Engineered a comprehensive Laravel backend with RESTful APIs, domain services, business-rule enforcement, transaction-safe operations, asynchronous processing, secure document management, and Arabic/English localization.",
+      },
+      {
+        number: "04",
+        title: "Full-Stack Dashboard Engineering",
+        description:
+          "Designed and developed a complete Next.js administrative platform, enabling employees and administrators to manage applications, verify documents, record examinations, process licensing operations, and monitor operational reports through permission-aware interfaces.",
+      },
+      {
+        number: "05",
+        title: "Applied AI & Agentic Engineering",
+        description:
+          "Built a domain-specific transactional AI agent powered by Google Gemini, capable of understanding natural-language requests and Arabic dialects, maintaining conversational context, and orchestrating real business operations through controlled backend execution — with human-in-the-loop workflows, action proposals, eligibility verification, authorization checks, and secure execution.",
+      },
+      {
+        number: "06",
+        title: "Security, Reliability & Data Integrity",
+        description:
+          "Implemented secure authentication, role-based access control, resource ownership enforcement, audit trails, rate limiting, database transactions, concurrency control, and idempotent processing to protect sensitive operations and preserve system integrity.",
+      },
+      {
+        number: "07",
+        title: "System Integration & Delivery",
+        description:
+          "Integrated Stripe payments, Firebase push notifications, asynchronous jobs, and external AI services. Delivered API contracts, Postman collections, and backend integration support for the independently developed Flutter citizen application.",
+      },
+      {
+        number: "08",
+        title: "Quality Engineering & Deployment",
+        description:
+          "Validated the platform through extensive automated feature, integration, security, and authorization testing, alongside controlled performance benchmarking, query optimization, Docker packaging, and cloud deployment.",
+      },
+    ],
+    contextNote:
+      "An end-to-end software engineering graduation project designed to simulate complex digital government operations. Independently engineered as an academic platform, not an officially commissioned government system. The Flutter citizen application was developed by separate team members using the backend services and integration contracts I delivered.",
     engineeringHighlights: [
-      "Laravel 12 modular monolith with domain-oriented services",
-      "REST APIs and MySQL relational data modeling",
-      "State-driven licensing workflows and business-rule validation",
+      "Business analysis, requirements engineering, and UML modeling",
+      "Modular domain-oriented architecture and relational data design",
+      "Laravel REST APIs with transaction-safe business-rule enforcement",
+      "Next.js administrative dashboard with permission-aware workflows",
+      "Gemini transactional AI agent with human-in-the-loop confirmation",
       "Sanctum authentication, RBAC, ownership checks, and audit trails",
-      "Database transactions and row-level locking for sensitive operations",
-      "Stripe payment integration and webhook processing",
-      "Background jobs and notification delivery",
-      "Gemini-powered assistant with confirmation and backend revalidation",
-      "Automated testing and controlled local performance measurement",
-      "Docker-based runtime configuration",
+      "Stripe, Firebase, async jobs, and Flutter integration contracts",
+      "Automated testing, performance benchmarking, Docker, and cloud delivery",
     ],
     technologies: [
-      "Laravel",
+      "Laravel 12",
       "PHP",
       "MySQL",
       "Next.js",
       "React",
       "TypeScript",
       "REST APIs",
+      "Laravel Sanctum",
+      "RBAC",
       "Stripe",
       "Firebase",
-      "Gemini",
+      "Google Gemini",
+      "PHPUnit",
+      "Postman",
       "Docker",
+      "CI/CD",
+      "Railway",
+      "Vercel",
+      "UML",
     ],
-    visibility: "Public backend source",
+    visibility: "Public engineering case study",
     confidential: false,
     links: [
       {
-        label: "SYRTAK Engineering Case Study",
+        label: "Explore the Engineering Case Study",
         href: "https://syrtak-engineering-case-study.vercel.app/en",
       },
     ],
