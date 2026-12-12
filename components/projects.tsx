@@ -94,6 +94,13 @@ function ProjectPiece({ project }: { project: Project }) {
           ))}
         </ul>
 
+        {isFeature ? (
+          <p className="work-case-study-note">
+            Architecture, business workflows, AI orchestration, security mechanisms, engineering
+            decisions, and quality validation.
+          </p>
+        ) : null}
+
         {!hasContributions ? (
           <details className="work-more">
             <summary>Engineering highlights</summary>
@@ -103,11 +110,6 @@ function ProjectPiece({ project }: { project: Project }) {
               ))}
             </ul>
           </details>
-        ) : isFeature ? (
-          <p className="work-case-study-note">
-            Architecture, business workflows, AI orchestration, security mechanisms, engineering
-            decisions, and quality validation.
-          </p>
         ) : null}
 
         <ProjectLinks project={project} />
