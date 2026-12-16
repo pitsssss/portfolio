@@ -37,6 +37,7 @@ export const HERO = {
 export const ABOUT = {
   eyebrow: "01 / About",
   headline: "I think beyond the interface.",
+  headlineLines: ["I think", "beyond the", "interface."],
   paragraphs: [
     "I'm Peter Toss, a full-stack engineer. I start with the problem, the workflows, and the decisions that shape the system.",
     "Then I build the interface, APIs, data, and practical AI together, so the product stays clear and able to change.",

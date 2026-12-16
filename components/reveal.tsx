@@ -1,230 +1,142 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-export function useInView<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-
+// Only add an entrance to content arriving from below. There is no hidden
+// "waiting" state, including during hydration, restored scroll or a fast jump.
+export function ScrollReveals() {
   useEffect(() => {
-    const element = ref.current;
-    if (!element || prefersReducedMotion()) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!("IntersectionObserver" in window)) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setInView(true);
-        observer.disconnect();
-      },
-      { threshold: 0, rootMargin: "0px" },
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, inView };
-}
-
-type FadeTag = "div" | "li" | "p";
-
-type FadeProps = {
-  as?: FadeTag;
-  className?: string;
-  children: ReactNode;
-  delay?: number;
-  duration?: number;
-  y?: number;
-  fromScale?: number;
-};
-
-export function FadeUp({
-  as = "div",
-  className = "",
-  children,
-  delay = 0,
-  duration = 560,
-  y = 24,
-  fromScale = 1,
-}: FadeProps) {
-  const { ref, inView } = useInView<HTMLElement>();
-  const style = {
-    "--delay": `${delay}ms`,
-    "--dur": `${duration}ms`,
-    "--y": `${y}px`,
-    "--from-scale": String(fromScale),
-  } as CSSProperties;
-  const classes = `fade-up${inView ? " in-view" : ""}${className ? ` ${className}` : ""}`;
-
-  if (as === "li") {
-    return (
-      <li ref={ref as Ref<HTMLLIElement>} className={classes} style={style}>
-        {children}
-      </li>
-    );
-  }
-
-  if (as === "p") {
-    return (
-      <p ref={ref as Ref<HTMLParagraphElement>} className={classes} style={style}>
-        {children}
-      </p>
-    );
-  }
-
-  return (
-    <div ref={ref as Ref<HTMLDivElement>} className={classes} style={style}>
-      {children}
-    </div>
-  );
-}
-
-type HeadingTag = "h1" | "h2";
-
-type HeadingProps = {
-  as?: HeadingTag;
-  text: string;
-  className?: string;
-  duration?: number;
-  stagger?: number;
-};
-
-export function RevealHeading({
-  as = "h2",
-  text,
-  className = "",
-  duration = 880,
-  stagger = 90,
-}: HeadingProps) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const [lines, setLines] = useState<string[] | null>(null);
-  const [inView, setInView] = useState(false);
-
-  const measure = useCallback(() => {
-    const element = ref.current;
-    if (!element || element.clientWidth === 0) return;
-
-    const words = text.trim().split(/\s+/);
-    const computed = getComputedStyle(element);
-    const measurer = document.createElement("div");
-    measurer.setAttribute("aria-hidden", "true");
-    measurer.style.position = "absolute";
-    measurer.style.visibility = "hidden";
-    measurer.style.pointerEvents = "none";
-    measurer.style.left = "0";
-    measurer.style.top = "0";
-    measurer.style.width = `${element.clientWidth}px`;
-    measurer.style.font = computed.font;
-    measurer.style.letterSpacing = computed.letterSpacing;
-    measurer.style.textTransform = computed.textTransform;
-    measurer.style.lineHeight = computed.lineHeight;
-    measurer.style.whiteSpace = "normal";
-
-    words.forEach((word, index) => {
-      const span = document.createElement("span");
-      span.textContent = word;
-      measurer.appendChild(span);
-      if (index < words.length - 1) measurer.appendChild(document.createTextNode(" "));
-    });
-
-    element.appendChild(measurer);
-    const spans = [...measurer.querySelectorAll("span")];
-    const groups: string[][] = [];
-    let lastTop = Number.NEGATIVE_INFINITY;
-
-    spans.forEach((span, index) => {
-      const top = span.offsetTop;
-      const word = words[index] ?? "";
-      if (top - lastTop > 2) {
-        groups.push([word]);
-        lastTop = top;
-      } else {
-        groups[groups.length - 1]?.push(word);
+    const targets = document.querySelectorAll('main [data-reveal]:not([data-reveal="sequence"] *)');
+    const marquee = document.querySelector(".marquee");
+    let delayedBatches = 0;
+    let lastY = window.scrollY;
+    let lastTime = performance.now();
+    const observer = new IntersectionObserver((entries) => {
+      // Sample only at crossings, not on every frame or wheel event.
+      const now = performance.now();
+      const y = window.scrollY;
+      // Two late deliveries during scrolling suggest little frame budget
+      // remains. Keep the headings, but skip secondary compositing work.
+      if (y !== lastY && now - entries[0].time > 4) delayedBatches++;
+      // Bypass staggers when crossing a viewport faster than a copy reveal.
+      const rushing = Math.abs(y - lastY) * 550 > window.innerHeight * (now - lastTime);
+      lastY = y;
+      lastTime = now;
+      for (const { target, isIntersecting, boundingClientRect, rootBounds } of entries) {
+        if (target === marquee) {
+          target.classList.toggle("is-offscreen", !isIntersecting);
+          continue;
+        }
+        if (!isIntersecting && boundingClientRect.bottom > 0) continue;
+        observer.unobserve(target);
+        if (
+          !rushing &&
+          !motion.matches &&
+          isIntersecting &&
+          (delayedBatches < 2 || target.matches("h2, .experience-intro")) &&
+          boundingClientRect.top >= (rootBounds?.height ?? window.innerHeight) * 0.7 &&
+          !target.matches(":focus-within")
+        ) {
+          target.classList.add("is-entering");
+        }
       }
     });
+    targets.forEach((target) => observer.observe(target));
+    if (marquee) observer.observe(marquee);
 
-    measurer.remove();
-    const next = groups.map((group) => group.join(" "));
-
-    setLines((current) => {
-      if (
-        current &&
-        current.length === next.length &&
-        current.every((line, index) => line === next[index])
-      ) {
-        return current;
+    const finish = (event: FocusEvent) => {
+      if (event.target instanceof Element) {
+        event.target.closest("[data-reveal]")?.classList.remove("is-entering");
       }
-      return next;
-    });
-  }, [text]);
-
-  useLayoutEffect(() => {
-    measure();
-  }, [measure]);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const onResize = () => {
-      requestAnimationFrame(measure);
     };
-    window.addEventListener("resize", onResize);
-
-    if (prefersReducedMotion()) {
-      return () => window.removeEventListener("resize", onResize);
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setInView(true);
-        observer.disconnect();
-      },
-      { threshold: 0, rootMargin: "0px" },
-    );
-    observer.observe(element);
-
+    const breakpoint = window.matchMedia("(max-width: 767px)");
+    const settle = () => {
+      targets.forEach((target) => target.classList.remove("is-entering"));
+    };
+    document.addEventListener("focusin", finish);
+    breakpoint.addEventListener("change", settle);
+    motion.addEventListener("change", settle);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", onResize);
+      marquee?.classList.remove("is-offscreen");
+      settle();
+      document.removeEventListener("focusin", finish);
+      breakpoint.removeEventListener("change", settle);
+      motion.removeEventListener("change", settle);
     };
-  }, [measure]);
+  }, []);
 
-  const Tag = as;
-  const rendered = lines ?? [text];
+  return null;
+}
+
+type HeadingProps = {
+  text: string;
+  className: string;
+};
+
+export function RevealHeading({ text, className }: HeadingProps) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [lines, setLines] = useState<string[] | null>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || !("ResizeObserver" in window)) return;
+
+    // Read native wrapping after fonts load and on width changes only. The
+    // temporary probe inherits this heading's typography without affecting flow.
+    let previousWidth = 0;
+    const resize = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (!width || previousWidth === width) return;
+      previousWidth = width;
+      element.classList.remove("is-entering");
+      const probe = document.createElement("span");
+      probe.className = "line-probe";
+      const node = document.createTextNode(text);
+      probe.append(node);
+      element.append(probe);
+      const range = document.createRange();
+      const next: string[] = [];
+      let lastTop = -Infinity;
+      for (const match of text.matchAll(/\S+/g)) {
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const top = range.getBoundingClientRect().top;
+        if (top > lastTop + 2) {
+          next.push(match[0]);
+          lastTop = top;
+        } else {
+          next[next.length - 1] += ` ${match[0]}`;
+        }
+      }
+      probe.remove();
+      setLines((current) => current?.join("\n") === next.join("\n") ? current : next);
+    });
+    let active = true;
+    document.fonts.ready.then(() => {
+      if (active) resize.observe(element);
+    });
+    return () => {
+      active = false;
+      resize.disconnect();
+    };
+  }, [text]);
 
   return (
-    <Tag
-      ref={ref}
-      className={`reveal-heading display-title ${className}${inView ? " in-view" : ""}`}
-    >
-      {rendered.map((line, index) => (
-        <span className="line-mask" key={`${index}-${line}`}>
+    <h2 ref={ref} className={`display-title ${className}`} data-reveal>
+      {(lines ?? [text]).map((line, index) => (
+        <span className="line-mask" key={index}>
           <span
             className="line-inner"
-            style={{
-              transitionDuration: `${duration}ms`,
-              transitionDelay: inView ? `${index * stagger}ms` : "0ms",
-            }}
+            style={{ "--line-index": index } as CSSProperties}
           >
-            {line}
+            {index ? " " : ""}{line}
           </span>
         </span>
       ))}
-    </Tag>
+    </h2>
   );
 }

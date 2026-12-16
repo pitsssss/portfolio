@@ -1,36 +1,61 @@
 import { Eyebrow } from "@/components/eyebrow";
-import { FadeUp, RevealHeading } from "@/components/reveal";
+import { Scene } from "@/components/scene";
 import { ABOUT, PRINCIPLES } from "@/content/profile";
 
 export function About() {
   return (
-    <section className="section" id="about">
-      <div className="story-grid">
-        <div className="story-left">
-          <Eyebrow>{ABOUT.eyebrow}</Eyebrow>
-          <RevealHeading className="story-title" text={ABOUT.headline} />
-          <div className="story-copy">
-            {ABOUT.paragraphs.map((paragraph) => (
-              <FadeUp as="p" className="lead story-lead" delay={0} duration={520} key={paragraph} y={16}>
-                {paragraph}
-              </FadeUp>
-            ))}
+    <Scene name="about" className="mindset" id="about">
+      <div className="mindset-stage" data-stage-root>
+        <div className="mindset-grid">
+          <div className="mindset-head">
+            <Eyebrow reveal={false}>{ABOUT.eyebrow}</Eyebrow>
+            <h2 className="display-title mindset-title">
+              {ABOUT.headlineLines.map((line, index) => (
+                <span className="mindset-line" key={line}>
+                  <span>
+                    {index ? " " : ""}
+                    {line}
+                  </span>
+                </span>
+              ))}
+            </h2>
+            <div className="mindset-copy">
+              {ABOUT.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
           </div>
-          <p className="about-statement">{ABOUT.statement}</p>
-        </div>
 
-        <ul className="story-right">
-          {PRINCIPLES.map((principle) => (
-            <li className="principle" key={principle.index}>
-              <span className="principle-index">{principle.index}</span>
-              <div>
-                <h3 className="principle-title">{principle.title}</h3>
-                <p className="principle-copy">{principle.copy}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+          <div className="mindset-list">
+            <span className="mindset-rail" aria-hidden="true">
+              <span className="mindset-rail-fill" />
+            </span>
+            <ol className="mindset-principles">
+              {PRINCIPLES.map((principle) => (
+                <li className="mindset-principle" key={principle.index}>
+                  <span className="mindset-rule" aria-hidden="true" />
+                  <span className="mindset-num" aria-hidden="true">
+                    <span>{principle.index}</span>
+                  </span>
+                  <div>
+                    <h3 className="mindset-principle-title">
+                      <span>{principle.title}</span>
+                    </h3>
+                    <p className="mindset-principle-copy">{principle.copy}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="mindset-close">
+            <span className="mindset-accent" aria-hidden="true" />
+            <p className="mindset-statement">
+              <span>{ABOUT.statement}</span>
+            </p>
+          </div>
+        </div>
       </div>
-    </section>
+    </Scene>
   );
 }

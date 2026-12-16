@@ -1,5 +1,5 @@
 import { Eyebrow } from "@/components/eyebrow";
-import { FadeUp, RevealHeading } from "@/components/reveal";
+import { RevealHeading } from "@/components/reveal";
 import { NAV, CONTACT } from "@/content/profile";
 
 const LINKS = [
@@ -12,15 +12,15 @@ export function ContactFooter() {
   return (
     <footer className="contact" id="contact">
       <Eyebrow>05 / Contact</Eyebrow>
-      <RevealHeading className="contact-title" duration={940} text="Have a problem worth solving?" />
-      <FadeUp as="p" className="lead contact-lead" duration={520} y={16}>
+      <RevealHeading className="contact-title" text="Have a problem worth solving?" />
+      <p className="lead contact-lead" data-reveal="copy">
         Whether you&apos;re building a product, improving an existing system, or exploring a practical
         AI integration, I&apos;d be interested in hearing what you&apos;re working on.
-      </FadeUp>
-      <FadeUp as="p" className="lead contact-lead contact-follow" duration={520} y={16}>
+      </p>
+      <p className="lead contact-lead contact-follow" data-reveal="copy">
         Tell me about the challenge, the people it&apos;s for, and what you want to achieve.
-      </FadeUp>
-      <a className="email-link" href={CONTACT.mailto} aria-label={`Contact via email: ${CONTACT.email}`}>
+      </p>
+      <a className="email-link" href={CONTACT.mailto} aria-label={`Contact via email: ${CONTACT.email}`} data-reveal="fade">
         <span>Contact via email</span>
         <span className="email-arrow" aria-hidden="true">
           ↗
@@ -30,7 +30,7 @@ export function ContactFooter() {
         Open to meaningful projects, engineering collaborations, and new opportunities.
       </p>
 
-      <div className="footer-bar">
+      <div className="footer-bar" data-reveal>
         <div className="footer-main">
           <div className="footer-brand">
             <p className="signature">Peter Toss</p>

@@ -9,13 +9,13 @@ export function Services() {
         <div>
           <Eyebrow>{SERVICES_INTRO.eyebrow}</Eyebrow>
           <RevealHeading className="venture-title" text={SERVICES_INTRO.headline} />
-          <p className="lead section-lead">{SERVICES_INTRO.lead}</p>
+          <p className="lead section-lead" data-reveal="copy">{SERVICES_INTRO.lead}</p>
         </div>
       </div>
 
       <ol className="service-list">
         {SERVICES.map((service) => (
-          <li className="service-line" key={service.index}>
+          <li className="service-line" key={service.index} data-reveal>
             <span className="principle-index">{service.index}</span>
             <div>
               <h3 className="principle-title">{service.title}</h3>
@@ -30,7 +30,7 @@ export function Services() {
         ))}
       </ol>
 
-      <div className="tools" id="tools">
+      <div className="tools" id="tools" data-reveal>
         <h3 className="tools-title">{TOOLS.headline}</h3>
         <p className="section-note">{TOOLS.note}</p>
         <dl className="tool-groups">

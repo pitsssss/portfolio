@@ -11,6 +11,7 @@ export function MetalFigure() {
     const video = videoRef.current;
     if (!video) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = true;
 
     const start = () => {
       video.muted = true;
@@ -18,16 +19,23 @@ export function MetalFigure() {
       video.playsInline = true;
       video.playbackRate = PLAYBACK_RATE;
 
-      if (motion.matches) {
+      if (motion.matches || document.hidden || !inView) {
         video.pause();
         return;
       }
 
-      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      if (video.paused && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
         video.play().catch(() => {});
       }
     };
 
+    const visibility = "IntersectionObserver" in window
+      ? new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          start();
+        })
+      : null;
+    visibility?.observe(video);
     start();
     video.addEventListener("loadeddata", start);
     video.addEventListener("canplay", start);
@@ -42,6 +50,7 @@ export function MetalFigure() {
     motion.addEventListener("change", start);
 
     return () => {
+      visibility?.disconnect();
       video.removeEventListener("loadeddata", start);
       video.removeEventListener("canplay", start);
       video.removeEventListener("canplaythrough", start);

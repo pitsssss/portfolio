@@ -13,6 +13,7 @@ import {
 import { ReactLenis, useLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 import type Lenis from "lenis";
+import { gsap, ScrollTrigger } from "@/components/motion";
 
 type ScrollApi = {
   lock: (owner: string) => void;
@@ -53,6 +54,25 @@ function ScrollRuntime({ children }: { children: ReactNode }) {
     sync();
   }, [lenis, sync]);
 
+  // Lenis runs with autoRaf disabled: the GSAP ticker is the only frame driver,
+  // and ScrollTrigger reads each Lenis position in the same frame.
+  useEffect(() => {
+    if (!lenis) return;
+    const raf = (time: number) => lenis.raf(time * 1000);
+    const offScroll = lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+    let active = true;
+    document.fonts?.ready.then(() => {
+      if (active) ScrollTrigger.refresh();
+    });
+    return () => {
+      active = false;
+      gsap.ticker.remove(raf);
+      offScroll();
+    };
+  }, [lenis]);
+
   const lock = useCallback(
     (owner: string) => {
       owners.current.add(owner);
@@ -73,7 +93,10 @@ function ScrollRuntime({ children }: { children: ReactNode }) {
     const instance = lenisRef.current;
     const element = typeof target === "string" ? document.querySelector(target) : target;
     if (!instance || !element) return;
-    instance.scrollTo(element as HTMLElement, { offset: -88, force: true });
+    // A sticky scene is entered at its first pinned frame, not under the nav.
+    const stage = element.querySelector(":scope > [data-stage-root]");
+    const sticky = stage && getComputedStyle(stage).position === "sticky";
+    instance.scrollTo(element as HTMLElement, { offset: sticky ? 0 : -88, force: true });
   }, []);
 
   useEffect(() => {
@@ -104,7 +127,7 @@ function ScrollRuntime({ children }: { children: ReactNode }) {
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   return (
-    <ReactLenis root options={{ smoothWheel: true, autoRaf: true }}>
+    <ReactLenis root options={{ smoothWheel: true, autoRaf: false }}>
       <ScrollRuntime>{children}</ScrollRuntime>
     </ReactLenis>
   );

@@ -1,15 +1,15 @@
 import { Eyebrow } from "@/components/eyebrow";
-import { FadeUp, RevealHeading } from "@/components/reveal";
+import { RevealHeading } from "@/components/reveal";
 import { CV, EXPERIENCE_INTRO } from "@/content/experience";
 
 export function Experience() {
   return (
     <section className="section" id="experience">
-      <div className="experience-intro">
+      <div className="experience-intro" data-reveal="sequence">
         <Eyebrow>{EXPERIENCE_INTRO.eyebrow}</Eyebrow>
         <RevealHeading className="venture-title" text={EXPERIENCE_INTRO.headline} />
         <p className="lead experience-lead">{EXPERIENCE_INTRO.lead}</p>
-        <FadeUp className="cv-release-wrap" delay={140} y={16}>
+        <div className="cv-release-wrap">
           <a
             className="cv-release"
             href={CV.href}
@@ -27,7 +27,7 @@ export function Experience() {
               <span>01 File</span>
             </span>
           </a>
-        </FadeUp>
+        </div>
       </div>
     </section>
   );

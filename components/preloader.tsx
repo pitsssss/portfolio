@@ -107,15 +107,17 @@ export function Preloader() {
     const root = document.documentElement;
     shown.current = 0;
 
-    if (prefersReducedMotion()) {
+    // Let the browser keep a restored reading position or a direct section link.
+    const fragment = window.location.hash.slice(1);
+    const deepLink = fragment && fragment !== "top" && document.getElementById(fragment);
+    if (prefersReducedMotion() || deepLink || window.scrollY > 0) {
       root.classList.add("is-revealed", "is-name-settled");
-      root.classList.remove("is-name-flight");
+      root.classList.remove("is-name-flight", "is-intro");
       unlock("preloader");
       return;
     }
 
     lock("preloader");
-    window.scrollTo(0, 0);
 
     let frame = 0;
     let timer = 0;

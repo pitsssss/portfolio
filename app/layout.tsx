@@ -60,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${anton.variable} ${onest.variable} is-intro`}>
       <body>
         <noscript>
-          <style>{`.preloader{display:none}.name-letter,.role-line>span,.hero-copy,.hero-aside,.scroll-cue,.quote-word,.line-inner,.fade-up{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.preloader{display:none}html.is-intro .hero{overflow:hidden}html.is-intro .hero-name{position:absolute!important}.name-letter,.role-line>span,.hero-copy,.hero-aside,.scroll-cue,.quote-word{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
         <AdaptiveGrid />
