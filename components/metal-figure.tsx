@@ -98,8 +98,9 @@ export function MetalFigure() {
     });
 
     const markSettled = (event: AnimationEvent) => {
-      if (!shell || event.target !== shell || event.animationName !== "figure-fade") return;
-      shell.classList.add("is-settled");
+      const node = shellRef.current;
+      if (!node || event.target !== node || event.animationName !== "figure-fade") return;
+      node.classList.add("is-settled");
     };
     shell?.addEventListener("animationend", markSettled);
 
