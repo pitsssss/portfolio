@@ -430,8 +430,10 @@ html.is-name-flight .preloader-count {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  min-height: 100svh;
+  /* Pixel-locked via --hero-height so mobile browser chrome / Instagram
+     viewport changes do not resize and "zoom" the metal figure mid-scroll. */
+  height: var(--hero-height, 100svh);
+  min-height: var(--hero-height, 100svh);
   overflow: hidden;
   background: #000;
 }
@@ -620,12 +622,22 @@ html.is-name-flight .preloader-count {
     opacity: 0;
   }
 
-  html.is-revealed .hero-figure {
-    animation: figure-fade 1.45s var(--ease-out) both;
+  html.is-revealed .hero-figure:not(.is-settled) {
+    animation: figure-fade 1.2s var(--ease-out) both;
   }
 
-  html.is-revealed .hero-figure-motion {
-    animation: figure-settle 1.45s var(--ease-out) both;
+  html.is-revealed .hero-figure:not(.is-settled) .hero-figure-motion {
+    animation: figure-settle 1.2s var(--ease-out) both;
+  }
+
+  /* Freeze the finished entrance so later resizes cannot restart the scale. */
+  .hero-figure.is-settled {
+    opacity: 1;
+    filter: none;
+  }
+
+  .hero-figure.is-settled .hero-figure-motion {
+    transform: scale(1.04);
   }
 }
 

@@ -2,110 +2,163 @@
 
 import { useEffect, useRef } from "react";
 
-const PLAYBACK_RATE = 1.45;
+// Fast enough that the head motion is obvious on first paint, especially mobile.
+const PLAYBACK_RATE = 1.9;
+const INTRO_RATE = 2.35;
+const INTRO_BURST_MS = 3200;
 
 export function MetalFigure() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
+    const shell = shellRef.current;
     if (!video) return;
+
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let inView = true;
     let unveiled = false;
+    let introTimer = 0;
+    let playTimer = 0;
 
-    const readyToShow = () =>
+    const revealed = () =>
       motion.matches || document.documentElement.classList.contains("is-revealed");
 
-    const start = () => {
+    const armVideo = () => {
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
-      video.playbackRate = PLAYBACK_RATE;
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
+      video.setAttribute("muted", "");
+      video.playbackRate = unveiled ? PLAYBACK_RATE : INTRO_RATE;
+    };
 
-      // Keep the figure parked until the intro curtain reveals the hero,
-      // so the metal human entrance plays from the beginning instead of popping in mid-loop.
-      if (!readyToShow()) {
-        video.pause();
-        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-          video.currentTime = 0;
-        }
-        return;
-      }
-
-      if (motion.matches || document.hidden || !inView) {
+    const playNow = () => {
+      armVideo();
+      if (motion.matches || document.hidden || !inView || !revealed()) {
         video.pause();
         return;
       }
 
       if (!unveiled) {
         unveiled = true;
-        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-          video.currentTime = 0;
+        video.playbackRate = INTRO_RATE;
+        try {
+          if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+            video.currentTime = 0;
+          }
+        } catch {
+          // iOS can reject seeks before the media pipeline is ready.
         }
+        window.clearTimeout(introTimer);
+        introTimer = window.setTimeout(() => {
+          if (!motion.matches) video.playbackRate = PLAYBACK_RATE;
+        }, INTRO_BURST_MS);
       }
 
-      if (video.paused && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        video.play().catch(() => {});
+      const attempt = video.play();
+      if (attempt) {
+        attempt.catch(() => {
+          // Retry shortly; Instagram / Safari often need a second kick.
+          window.clearTimeout(playTimer);
+          playTimer = window.setTimeout(() => {
+            video.play().catch(() => {});
+          }, 180);
+        });
       }
+    };
+
+    const onRevealGesture = () => {
+      if (revealed()) playNow();
     };
 
     const visibility =
       "IntersectionObserver" in window
-        ? new IntersectionObserver(([entry]) => {
-            inView = entry.isIntersecting;
-            start();
-          })
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry.isIntersecting || entry.intersectionRatio > 0.05;
+              if (inView) playNow();
+              else if (!document.documentElement.classList.contains("is-locked")) {
+                video.pause();
+              }
+            },
+            { threshold: [0, 0.05, 0.2] },
+          )
         : null;
     visibility?.observe(video);
 
-    const rootWatch = new MutationObserver(start);
+    const rootWatch = new MutationObserver(() => {
+      if (revealed()) playNow();
+    });
     rootWatch.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
     });
 
-    start();
-    video.addEventListener("loadeddata", start);
-    video.addEventListener("canplay", start);
-    video.addEventListener("canplaythrough", start);
-    video.addEventListener("stalled", start);
-    video.addEventListener("suspend", start);
-    video.addEventListener("waiting", start);
-    window.addEventListener("resize", start);
-    window.addEventListener("focus", start);
-    document.addEventListener("visibilitychange", start);
-    document.addEventListener("pointerdown", start, { once: true });
-    motion.addEventListener("change", start);
+    const markSettled = (event: AnimationEvent) => {
+      if (event.target !== shell || event.animationName !== "figure-fade") return;
+      shell.classList.add("is-settled");
+    };
+    shell?.addEventListener("animationend", markSettled);
+
+    armVideo();
+    if (!revealed()) {
+      video.pause();
+      try {
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = 0;
+      } catch {
+        // ignore
+      }
+    } else {
+      playNow();
+    }
+
+    video.addEventListener("loadeddata", playNow);
+    video.addEventListener("canplay", playNow);
+    video.addEventListener("canplaythrough", playNow);
+    video.addEventListener("stalled", playNow);
+    video.addEventListener("suspend", playNow);
+    video.addEventListener("waiting", playNow);
+    window.addEventListener("focus", playNow);
+    document.addEventListener("visibilitychange", playNow);
+    document.addEventListener("touchstart", onRevealGesture, { passive: true });
+    document.addEventListener("pointerdown", onRevealGesture);
+    motion.addEventListener("change", playNow);
 
     return () => {
       visibility?.disconnect();
       rootWatch.disconnect();
-      video.removeEventListener("loadeddata", start);
-      video.removeEventListener("canplay", start);
-      video.removeEventListener("canplaythrough", start);
-      video.removeEventListener("stalled", start);
-      video.removeEventListener("suspend", start);
-      video.removeEventListener("waiting", start);
-      window.removeEventListener("resize", start);
-      window.removeEventListener("focus", start);
-      document.removeEventListener("visibilitychange", start);
-      document.removeEventListener("pointerdown", start);
-      motion.removeEventListener("change", start);
+      window.clearTimeout(introTimer);
+      window.clearTimeout(playTimer);
+      shell?.removeEventListener("animationend", markSettled);
+      video.removeEventListener("loadeddata", playNow);
+      video.removeEventListener("canplay", playNow);
+      video.removeEventListener("canplaythrough", playNow);
+      video.removeEventListener("stalled", playNow);
+      video.removeEventListener("suspend", playNow);
+      video.removeEventListener("waiting", playNow);
+      window.removeEventListener("focus", playNow);
+      document.removeEventListener("visibilitychange", playNow);
+      document.removeEventListener("touchstart", onRevealGesture);
+      document.removeEventListener("pointerdown", onRevealGesture);
+      motion.removeEventListener("change", playNow);
     };
   }, []);
 
   return (
-    <div className="hero-figure" aria-hidden="true">
+    <div ref={shellRef} className="hero-figure" aria-hidden="true">
       <div className="hero-figure-motion">
         <video
           ref={videoRef}
           className="hero-figure-video"
+          autoPlay
           muted
           loop
           playsInline
-          poster="/metal-human/metal-human.jpg"
           preload="auto"
+          poster="/metal-human/metal-human.jpg"
         >
           <source src="/metal-human/metal-human-web.mp4" type="video/mp4" />
         </video>
