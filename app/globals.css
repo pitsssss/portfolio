@@ -615,6 +615,20 @@ html.is-name-flight .preloader-count {
   object-position: center 42%;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html.is-intro:not(.is-revealed) .hero-figure {
+    opacity: 0;
+  }
+
+  html.is-revealed .hero-figure {
+    animation: figure-fade 1.45s var(--ease-out) both;
+  }
+
+  html.is-revealed .hero-figure-motion {
+    animation: figure-settle 1.45s var(--ease-out) both;
+  }
+}
+
 .hero-figure::after {
   content: "";
   position: absolute;
@@ -1968,6 +1982,26 @@ html.is-revealed .scroll-cue {
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes figure-fade {
+  from {
+    opacity: 0;
+    filter: brightness(0.2);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes figure-settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1.04);
   }
 }
 
@@ -3613,6 +3647,7 @@ html.is-revealed .scroll-cue {
   .principle,
   .venture-tilt,
   .hero-name,
+  .hero-figure,
   .hero-figure-motion,
   .hero-chrome,
   .role-line > span,
