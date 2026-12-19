@@ -999,13 +999,13 @@ html.is-revealed .scroll-cue {
   margin-top: 0.85rem;
   max-width: 11ch;
   font-size: clamp(2.6rem, 7.2vw, 5.75rem);
-  line-height: 0.88;
+  line-height: 0.98;
 }
 
 .mindset-line {
   display: block;
   overflow: clip;
-  overflow-clip-margin: 0.08em;
+  overflow-clip-margin: 0.12em;
 }
 
 .mindset-line > span {
@@ -1208,7 +1208,7 @@ html.is-revealed .scroll-cue {
   margin-top: 1.5rem;
   max-width: 14ch;
   font-size: var(--fs-h2);
-  line-height: 0.95;
+  line-height: 1.04;
 }
 
 .venture-list {
@@ -1511,7 +1511,7 @@ html.is-revealed .scroll-cue {
   margin-top: 1.5rem;
   max-width: 18ch;
   font-size: var(--fs-h1);
-  line-height: 0.95;
+  line-height: 1.04;
 }
 
 .contact-lead {
@@ -2089,7 +2089,7 @@ html.is-revealed .scroll-cue {
 
   .contact-title {
     font-size: var(--fs-display);
-    line-height: 0.9;
+    line-height: 0.98;
   }
 
   .email-link {
