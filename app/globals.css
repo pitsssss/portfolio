@@ -1876,7 +1876,7 @@ html.is-revealed .scroll-cue {
     animation: editorial-lift var(--copy-time) var(--editorial) calc(2 * var(--beat)) backwards;
   }
 
-  .work-piece.is-entering .work-support:not([data-reveal]) {
+  .work-piece.is-entering .disclosure-bar {
     animation: fade-in 400ms ease-out calc(3 * var(--beat)) backwards;
   }
 
@@ -1909,7 +1909,7 @@ html.is-revealed .scroll-cue {
   }
 
   .story-copy.is-entering > p,
-  .work-piece.is-entering .work-support:not([data-reveal]),
+  .work-piece.is-entering .disclosure-bar,
   .service-line.is-entering :is(.principle-title, .principle-copy, .capability-list) {
     animation: none;
   }
@@ -2937,6 +2937,181 @@ html.is-revealed .scroll-cue {
   color: var(--accent);
 }
 
+/* Project disclosure */
+
+.work-rule {
+  display: none;
+}
+
+.disclosure-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.disclosure-bar > :is(.work-links, .work-private) {
+  margin-top: 0;
+}
+
+.feature-scene > .disclosure-bar {
+  margin-top: 0.5rem;
+}
+
+.disclosure-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 34rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  font-size: var(--fs-eyebrow);
+  line-height: var(--lh-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--foreground);
+  touch-action: manipulation;
+  transition: color 240ms var(--ease-hover);
+}
+
+.disclosure-rule {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 300ms var(--ease-hover);
+}
+
+/* Wraps only when even the narrow spacing below cannot hold one line. */
+.disclosure-label {
+  display: block;
+  min-width: 0;
+  overflow: clip;
+}
+
+.disclosure-label > span {
+  display: block;
+}
+
+.disclosure-line {
+  flex: 1;
+  min-width: 1.25rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+@media (max-width: 359px) {
+  .disclosure-toggle {
+    gap: 0.6rem;
+    letter-spacing: 0.12em;
+  }
+
+  .disclosure-line {
+    min-width: 0.5rem;
+  }
+}
+
+.disclosure-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  transition: border-color 240ms var(--ease-hover), background-color 240ms var(--ease-hover);
+}
+
+.disclosure-icon::before,
+.disclosure-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.7rem;
+  height: 1px;
+  margin: -0.5px 0 0 -0.35rem;
+  background: var(--accent);
+  transition: transform 460ms var(--ease-out);
+}
+
+.disclosure-icon::after {
+  transform: rotate(90deg);
+}
+
+.disclosure-toggle[aria-expanded="true"] .disclosure-icon::after {
+  transform: rotate(180deg);
+}
+
+.disclosure-toggle:focus-visible {
+  color: var(--accent);
+}
+
+.disclosure-toggle:focus-visible .disclosure-rule {
+  transform: scaleX(1.6);
+}
+
+.disclosure-toggle:focus-visible .disclosure-icon,
+.disclosure-toggle:active .disclosure-icon {
+  border-color: var(--accent);
+}
+
+.disclosure-toggle:active .disclosure-icon {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+@media (hover: hover) {
+  .disclosure-toggle:hover {
+    color: var(--accent);
+  }
+
+  .disclosure-toggle:hover .disclosure-rule {
+    transform: scaleX(1.6);
+  }
+
+  .disclosure-toggle:hover .disclosure-icon {
+    border-color: var(--accent);
+  }
+}
+
+/* A separate formatting context keeps the measured height exact. */
+.disclosure-content {
+  display: flow-root;
+}
+
+.work-piece .disclosure-content {
+  padding-top: 0.5rem;
+}
+
+.disclosure-close {
+  margin-top: 2.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure-toggle[data-touched] .disclosure-label > span {
+    animation: disclosure-label 520ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclosure-toggle,
+  .disclosure-rule,
+  .disclosure-icon,
+  .disclosure-icon::before,
+  .disclosure-icon::after {
+    transition: none;
+  }
+}
+
+@keyframes disclosure-label {
+  from {
+    transform: translateY(105%);
+  }
+}
+
 .work-feature .work-title {
   font-size: clamp(3rem, 7vw, 6rem);
 }
@@ -3698,5 +3873,93 @@ html.is-revealed .scroll-cue {
     grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.92fr);
     align-items: start;
     gap: 1.5rem 2.5rem;
+  }
+}
+
+/* Mobile scroll story, Projects → Footer. Matches STORY_MEDIA in motion.ts;
+   [data-story] is only present while its timelines are running. */
+
+@media (max-width: 767px) {
+  .work-piece {
+    position: relative;
+    border-top-color: transparent;
+  }
+
+  .work-rule {
+    display: block;
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .work-confidential .work-rule {
+    inset-inline: -1px;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  /* Each line takes 0.6 of --reveal, 0.2 after the previous one, eased out. */
+  [data-story] .display-title .line-inner {
+    --line-progress: clamp(0, (var(--reveal, 2) - var(--line-index, 0) * 0.2) / 0.6, 1);
+    --line-rest: calc(1 - var(--line-progress));
+    transform-origin: left bottom;
+    transform:
+      translate3d(
+        calc(var(--line-rest) * var(--line-shift, 0%)),
+        calc(var(--line-rest) * var(--line-rest) * var(--line-rest) * 115%),
+        0
+      )
+      rotate(calc(var(--line-rest) * var(--line-tilt, 0deg)));
+  }
+
+  #work[data-story] .display-title {
+    --line-shift: 12%;
+  }
+
+  #services[data-story] .display-title {
+    --line-shift: -10%;
+  }
+
+  #experience[data-story] .display-title {
+    --line-tilt: 4deg;
+  }
+
+  #contact[data-story] .display-title {
+    --line-shift: 16%;
+    --line-tilt: 3deg;
+  }
+
+  [data-story] .work-index {
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+  }
+
+  [data-story] .work-index > span {
+    display: inline-block;
+  }
+
+  [data-story] :is(.service-line, .tools, .footer-bar)::before {
+    transform: scaleX(var(--rule, 1));
+  }
+
+  [data-story] .service-line:nth-child(even)::before {
+    transform-origin: right;
+  }
+
+  [data-story] .service-line::before {
+    transition: background-color 420ms var(--ease-hover);
+  }
+
+  [data-story] .service-line .principle-index {
+    transition: color 420ms var(--ease-hover);
+  }
+
+  [data-story] .service-line:not(.is-current) .principle-index {
+    color: color-mix(in srgb, var(--accent) 45%, var(--muted));
+  }
+
+  [data-story] .service-line.is-current::before {
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
   }
 }

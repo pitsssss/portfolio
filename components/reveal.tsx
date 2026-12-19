@@ -35,6 +35,8 @@ export function ScrollReveals() {
         if (
           !rushing &&
           !motion.matches &&
+          // Mobile story sections are choreographed by scroll-linked timelines instead.
+          !target.closest("[data-story]") &&
           isIntersecting &&
           (delayedBatches < 2 || target.matches("h2, .experience-intro")) &&
           boundingClientRect.top >= (rootBounds?.height ?? window.innerHeight) * 0.7 &&

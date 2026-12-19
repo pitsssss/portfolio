@@ -19,6 +19,17 @@ export const MEDIA = {
   wide: "(min-width: 1024px)",
 } as const;
 
+// Must match the mobile story rules in globals.css.
+export const STORY_MEDIA = "(max-width: 767px) and (prefers-reduced-motion: no-preference)";
+
+let pendingRefresh: gsap.core.Tween | undefined;
+
+// Coalesces layout changes (project disclosure, nested <details>) into one measurement pass.
+export function scheduleRefresh() {
+  pendingRefresh?.kill();
+  pendingRefresh = gsap.delayedCall(0.12, () => ScrollTrigger.refresh());
+}
+
 export function parts<T extends Element = HTMLElement>(scope: Element, selector: string) {
   return Array.from(scope.querySelectorAll<T>(selector));
 }
